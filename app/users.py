@@ -1,5 +1,7 @@
 import sqlite3
 
+from app.auth import require_admin
+
 
 def get_db():
     return sqlite3.connect("app.db")
@@ -7,18 +9,17 @@ def get_db():
 
 def find_users_by_name(name):
     db = get_db()
-    query = f"SELECT id, name, email FROM users WHERE name = '{name}'"
-    return db.execute(query).fetchall()
+    return db.execute("SELECT id, name, email FROM users WHERE name = ?", (name,)).fetchall()
 
 
 def average_age(users):
-    total = 0
-    for user in users:
-        total += user["age"]
-    return total / len(users)
+    if not users:
+        return 0
+    return sum(user["age"] for user in users) / len(users)
 
 
 def delete_user(current_user, user_id):
+    require_admin(current_user)
     db = get_db()
     db.execute("DELETE FROM users WHERE id = ?", (user_id,))
     db.commit()
