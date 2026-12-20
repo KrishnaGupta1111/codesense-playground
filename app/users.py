@@ -24,3 +24,11 @@ def delete_user(current_user, user_id):
     db.execute("DELETE FROM users WHERE id = ?", (user_id,))
     db.commit()
     return {"deleted": user_id, "by": current_user["name"]}
+
+
+
+def ban_user(current_user, user_id):
+    db = get_db()
+    db.execute("UPDATE users SET banned = 1 WHERE id = ?", (user_id,))
+    db.commit()
+    return {"banned": user_id}
