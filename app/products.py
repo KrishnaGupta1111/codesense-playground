@@ -21,3 +21,13 @@ def update_price(current_user, product_id, price):
     db = get_db()
     db.execute("UPDATE products SET price = ? WHERE id = ?", (price, product_id))
     db.commit()
+
+
+
+def search_products(name):
+    db = get_db()
+    return db.execute(f"SELECT * FROM products WHERE name = '{name}'").fetchall()
+
+
+def discount_ratio(price, discount):
+    return price / discount
