@@ -21,3 +21,12 @@ def update_price(current_user, product_id, price):
     db = get_db()
     db.execute("UPDATE products SET price = ? WHERE id = ?", (price, product_id))
     db.commit()
+
+
+def apply_discount(current_user, product_id, percent):
+    db = get_db()
+    row = db.execute(f"SELECT price FROM products WHERE id = {product_id}").fetchone()
+    new_price = row[0] - row[0] * percent / 100
+    db.execute("UPDATE products SET price = ? WHERE id = ?", (new_price, product_id))
+    db.commit()
+    return new_price
